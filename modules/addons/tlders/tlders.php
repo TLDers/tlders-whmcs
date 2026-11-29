@@ -27,7 +27,7 @@ function tlders_config()
         'description' => 'Compare your domain prices with the cheapest of 145+ registrars, updated daily.',
         'author' => '<a href="https://www.tlders.com" target="_blank">TLDers</a>',
         'language' => 'english',
-        'version' => '1.0.1',
+        'version' => '1.0.2',
         'fields' => [
             'apiKey' => [
                 'FriendlyName' => 'TLDers API key',
@@ -73,14 +73,29 @@ function tlders_clear_cache()
     @unlink(tlders_cache_file());
 }
 
+/**
+ * Host name of this WHMCS install (from its System URL), sent so a TLDers API key can be tied to it.
+ * '' when there is none to send (not set, or a bare IP).
+ */
+function tlders_site_host($systemUrl)
+{
+    $host = strtolower((string) parse_url(trim((string) $systemUrl), PHP_URL_HOST));
+    return $host !== '' && !filter_var($host, FILTER_VALIDATE_IP) && !preg_match('/[\s:\/]/', $host) ? $host : '';
+}
+
 /** GET a TLDers endpoint; returns [data, error]. */
 function tlders_request($path, $apiKey)
 {
+    $headers = ['Authorization: Bearer ' . $apiKey, 'Accept: application/json'];
+    $site = class_exists('\\WHMCS\\Config\\Setting') ? tlders_site_host(\WHMCS\Config\Setting::getValue('SystemURL')) : '';
+    if ($site !== '') {
+        $headers[] = 'X-TLDers-Site: ' . $site;
+    }
     $ch = curl_init(TLDERS_API . $path);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 20,
-        CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $apiKey, 'Accept: application/json'],
+        CURLOPT_HTTPHEADER => $headers,
         CURLOPT_USERAGENT => 'TLDers-WHMCS/1.0',
     ]);
     $body = curl_exec($ch);

@@ -30,6 +30,10 @@ cd whmcs-module && zip -r tlders-whmcs-1.0.1.zip modules README.md
 
 ## Changelog
 
+### 1.0.2
+- Sends your WHMCS domain (from the System URL) with API requests. A new TLDers API key locks to the
+  first domain that uses it, so use one key per website.
+
 ### 1.0.1
 - Market prices are cached for 24 hours instead of 6. TLDers updates prices once a day, so
   nothing is lost, and a free API key (100 requests a month) now lasts the whole month.
